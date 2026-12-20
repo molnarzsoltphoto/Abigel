@@ -190,7 +190,7 @@ nav.tabs a[aria-current="page"] svg{color:var(--margin)}
 const D = window.ADATOK;
 const ERTESITES_URL = 'https://molnarzsoltphoto.github.io/Abigel/sematerapia/ma.json';
 const KULCS = 'meder.v1';
-const VERZIO = '2026-12-20.5';
+const VERZIO = '2026-12-21.1';
 const app = document.getElementById('app');
 
 /* ---------- tár ---------- */
@@ -621,6 +621,13 @@ function viewKartyaSzerk(){
     <div class="answer"><p class="title-serif" id="elonezet" style="font-weight:400;font-size:18px;margin:0">…</p></div>
     <div class="row" style="margin-top:14px"><button class="btn" type="submit">Kártya mentése</button></div>
   </form>
+  <section><h2>Kész kártya beillesztése</h2>
+    <p class="muted small" style="margin-top:0">Ha egy kártya szövegét máshonnan másoltad ki, itt egyben beillesztheted. Az első sor lehet „Cím: …”, a második „Elöl: …”, utána jön a kártya szövege.</p>
+    <form id="beillUrlap">
+      <textarea name="nyers" required rows="6" placeholder="Cím: …&#10;Elöl: …&#10;&#10;A kártya szövege…"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn ghost small" type="button" data-act="vagolap">Beillesztés a vágólapról</button><button class="btn small" type="submit">Kártya mentése</button></div>
+    </form>
+  </section>
   ${T.sajatKartyak.length ? `<section><h2>Saját kártyáid</h2><ul class="list">${T.sajatKartyak.map(k => `<li><div class="item"><span class="grow"><b>${esc(k.cim)}</b><small>${esc(k.elol)}</small></span><button class="btn danger small" data-torol-kartya="${esc(k.id)}">Törlés</button></div></li>`).join('')}</ul></section>` : ''}`;
 }
 
@@ -770,6 +777,26 @@ function kotes(){
     });
   }
 
+  const beill = document.getElementById('beillUrlap');
+  if (beill) beill.addEventListener('submit', e => {
+    e.preventDefault();
+    const sorok = new FormData(beill).get('nyers').replace(/\r/g, '').split('\n');
+    let cim = '', elol = ''; const tobbi = [];
+    sorok.forEach(l => {
+      const m = l.match(/^\s*(Cím|Cim|Elöl|Elol)\s*:\s*(.*)$/i);
+      if (m && /^c/i.test(m[1]) && !cim) cim = m[2].trim();
+      else if (m && /^e/i.test(m[1]) && !elol) elol = m[2].trim();
+      else tobbi.push(l);
+    });
+    const szoveg = tobbi.join('\n').trim().replace(/\n{2,}/g, '\n').replace(/\n/g, ' ');
+    if (!szoveg){ toast('Hiányzik a kártya szövege.'); return; }
+    const k = { id: 's' + uid(), s: '', cim: (cim || 'Saját kártya') + ' (saját)', elol: elol || cim || 'Saját kártya', szoveg };
+    T.sajatKartyak.push(k); ment();
+    maiValasztas = { nap: napSzam(), id: k.id }; fordult = false;
+    toast('Kártya mentve. Ez lett a mai kártya.');
+    location.hash = '#/ma';
+  });
+
   const imp = document.getElementById('importFile');
   if (imp) imp.addEventListener('change', () => {
     const f = imp.files[0]; if (!f) return;
@@ -807,6 +834,12 @@ app.addEventListener('click', e => {
     case 'boldog': boldogIdx = (boldogIdx + 1 + Math.floor(Math.random() * (D.BOLDOG_OTLETEK.length - 1))) % D.BOLDOG_OTLETEK.length; render(); break;
     case 'masol': navigator.clipboard.writeText(ERTESITES_URL).then(() => toast('Cím kimásolva.'), () => toast('Nem sikerült másolni. Jelöld ki a címet kézzel.')); break;
     case 'export': exportal(); break;
+    case 'vagolap': {
+      const ta = app.querySelector('#beillUrlap textarea');
+      if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(x => { ta.value = x; }, () => { ta.focus(); toast('Nyomd hosszan a mezőt, és válaszd a Beillesztést.'); });
+      else { ta.focus(); toast('Nyomd hosszan a mezőt, és válaszd a Beillesztést.'); }
+      break;
+    }
     case 'torolMind':
       if (confirm('Minden bejegyzés, kísérlet és saját kártya törlődik erről a telefonról. Nem lehet visszavonni. Folytatod?')){ T = ures(); ment(); toast('Minden adat törölve.'); render(); }
       break;
