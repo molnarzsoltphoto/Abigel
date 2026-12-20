@@ -543,13 +543,13 @@ function viewBeall(){
   <section style="margin-top:0"><h2>Napi értesítés</h2>
     <p>A napi gondolatot az iPhone Parancsok appja küldi. Egyszer kell beállítani, utána magától fut.</p>
     <ol class="steps">
-      <li>Nyisd meg a <b>Parancsok</b> appot, és válaszd az <b>Automatizálás</b> fület.</li>
-      <li>Koppints a <b>+</b> gombra, és válaszd a <b>Napszak</b> (Time of Day) lehetőséget. Állítsd be az időt (pl. 8:00) és a <b>Naponta</b> ismétlést.</li>
-      <li>Jelöld be a <b>Futtatás azonnal</b> (Run Immediately) lehetőséget, és kapcsold ki az <b>Értesítés futtatáskor</b> (Notify When Run) kapcsolót. Koppints a <b>Tovább</b> gombra, és válaszd az <b>Új, üres automatizálás</b> lehetőséget.</li>
-      <li>Add hozzá az <b>URL</b> műveletet, és másold bele ezt a címet:<code class="url" id="url">${esc(ERTESITES_URL)}</code><button class="btn ghost small" data-act="masol">Cím másolása</button></li>
-      <li>Add hozzá az <b>URL tartalmának lekérése</b> (Get Contents of URL) műveletet.</li>
-      <li>Add hozzá az <b>Elem lekérése listából</b> (Get Item from List) műveletet, és állítsd <b>Véletlenszerű elem</b> (Random Item) értékre.</li>
-      <li>Add hozzá az <b>Értesítés megjelenítése</b> (Show Notification) műveletet. A szöveg helyére tedd be az előző lépés eredményét (<b>Elem a listából</b> / Item from List változó), címnek írd be: Meder.</li>
+      <li>Nyisd meg a <b>Parancsok</b> appot, és válaszd az <b>Automatizálás</b> fület. Koppints a <b>+</b> gombra, és válaszd az <b>Időpont</b> (Time of Day) eseményt.</li>
+      <li>Állítsd be az időt (pl. 7:30), az <b>Ismétlés</b> legyen <b>Mindennap</b>. A <b>Megerősítés futtatás előtt</b> és az <b>Értesítés</b> kapcsoló legyen kikapcsolva.</li>
+      <li>Lent a <b>Keresés</b> mezőben keresd meg az <b>URL</b> műveletet, és másold bele ezt a címet:<code class="url" id="url">${esc(ERTESITES_URL)}</code><button class="btn ghost small" data-act="masol">Cím másolása</button></li>
+      <li>Add hozzá az <b>URL tartalmának lekérése</b> (Get Contents of URL) műveletet. Nem kell rajta állítani semmit.</li>
+      <li>Add hozzá az <b>Elem lekérése listából</b> (Get Item from List) műveletet. Koppints az „Első elem” szövegre, és válaszd a <b>Véletlenszerű elem</b> lehetőséget.</li>
+      <li>Add hozzá az <b>Értesítés megjelenítése</b> (Show Notification) műveletet. Töröld a mintaszöveget, és a billentyűzet fölötti sávból tedd be az <b>Elem a listából</b> változót. A művelet nyilára koppintva címnek beírhatod: Meder.</li>
+      <li>A ▶ gombbal kipróbálhatod. Ha megjelenik egy gondolat, kész.</li>
     </ol>
     <div class="note">A Parancsok appban a műveletek neve az iOS verziójától függően kicsit eltérhet; az angol nevük zárójelben van. Az értesítés internetkapcsolatot igényel.</div>
   </section>
