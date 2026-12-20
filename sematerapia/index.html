@@ -166,6 +166,7 @@ nav.tabs a svg{width:24px;height:24px}
 nav.tabs a[aria-current="page"]{color:var(--ink)}
 nav.tabs a[aria-current="page"] svg{color:var(--margin)}
 
+.update{position:fixed;left:12px;right:12px;top:calc(10px + var(--safe-t));z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--margin);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px -12px rgba(0,0,0,.35);max-width:616px;margin:0 auto}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -189,6 +190,7 @@ nav.tabs a[aria-current="page"] svg{color:var(--margin)}
 const D = window.ADATOK;
 const ERTESITES_URL = 'https://molnarzsoltphoto.github.io/Abigel/sematerapia/ma.json';
 const KULCS = 'meder.v1';
+const VERZIO = '2026-12-20.5';
 const app = document.getElementById('app');
 
 /* ---------- tár ---------- */
@@ -679,7 +681,8 @@ function viewBeall(){
       <button class="btn danger small" data-act="torolMind">Minden adat törlése</button>
     </div>
   </section>
-  ${segitsegBlokk()}`;
+  ${segitsegBlokk()}
+  <p class="small muted" style="margin-top:24px">Verzió: ${VERZIO}</p>`;
 }
 
 /* ---------- útválasztás ---------- */
@@ -824,7 +827,21 @@ function exportal(){
 
 window.MEDER = { T: () => T, ment, uid, esc, toast, render };
 render();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
+
+// Új verzió keresése: indításkor és amikor az app visszajön a háttérből (az iOS sokáig memóriában tartja a régit)
+function ujVerzio(){
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+    if (!j || !j.v || j.v === VERZIO || document.getElementById('frissit')) return;
+    const d = document.createElement('div');
+    d.id = 'frissit'; d.className = 'update';
+    d.innerHTML = '<span>Új verzió érhető el.</span><button class="btn small" type="button">Frissítés</button>';
+    d.querySelector('button').onclick = () => location.reload();
+    document.body.appendChild(d);
+  }).catch(() => {});
+}
+ujVerzio();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ujVerzio(); });
 })();
 </script>
 </body>
