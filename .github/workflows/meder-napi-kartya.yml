@@ -1,0 +1,25 @@
+name: Meder – napi kártya
+
+# Minden hajnalban frissíti a sematerapia/ma.json fájlt a napi sémakártyával.
+# 4:00 UTC = 5:00 (télen) / 6:00 (nyáron) budapesti idő, bőven a reggeli értesítés előtt.
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  napi-kartya:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Napi kártya kiírása
+        run: node sematerapia/napi.js
+      - name: Mentés
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add sematerapia/ma.json
+          git diff --cached --quiet || (git commit -m "Meder: napi kártya $(date -u +%F)" && git push)
