@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meder</title>
+<meta name="description" content="Sémakártyák, napló és gyakorlatok a sématerápia mindennapi gyakorlásához.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meder">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#E9EDE8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12181F" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#E9EDE8; --card:#FCFCF8; --ink:#1D2A36; --muted:#5B6873; --rule:#C6D5E4; --margin:#C4434C;
+  --line:#D2D8D1; --soft:#DFE5DE; --ok:#2F6B4F;
+  --serif:"New York", ui-serif, "Iowan Old Style", Georgia, serif;
+  --sans:-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif;
+  --lh:30px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#12181F; --card:#1C242D; --ink:#E3E8EC; --muted:#95A2AD; --rule:#2B3A4A; --margin:#DA626A;
+    --line:#27323D; --soft:#1A222A; --ok:#7CC4A0; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body{min-height:100vh;padding-bottom:calc(72px + var(--safe-b))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--margin);outline-offset:2px}
+main{max-width:640px;margin:0 auto;padding:calc(14px + var(--safe-t)) 18px 24px}
+
+/* fejléc */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:8px 0 18px}
+.top h1{font-family:var(--serif);font-weight:600;font-size:30px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.top p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.iconbtn{flex:none;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.iconbtn svg{width:20px;height:20px}
+.back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:6px 0;color:var(--muted);cursor:pointer;font-size:16px}
+.back svg{width:18px;height:18px}
+
+/* kártya */
+.deck{perspective:1400px;margin:0 0 14px}
+.flip{display:grid;transition:transform .55s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;cursor:pointer;border:0;padding:0;background:none;width:100%;text-align:left}
+.flip.turned{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:6px;
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 24px -14px rgba(20,35,50,.45);padding:18px 20px 22px;display:flex;flex-direction:column;min-height:390px}
+.face.rev{transform:rotateY(180deg)}
+.cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted);height:24px}
+.redline{height:2px;background:var(--margin);margin:8px -20px 0;opacity:.85}
+.ruled{flex:1;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px),var(--rule) var(--lh));
+  background-position:0 6px;padding-top:6px}
+.ruled p{margin:0;font-family:var(--serif);font-size:19px;line-height:var(--lh)}
+.front-q{font-family:var(--serif);font-size:25px;line-height:var(--lh)}
+.front-q span{display:block;padding-top:calc(var(--lh)*1)}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.title-serif{font-family:var(--serif);font-size:21px;font-weight:600;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.flip{transition:none}}
+
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--card);border-radius:10px;padding:11px 16px;font-weight:600;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:7px 12px;font-size:15px;font-weight:500}
+.btn.danger{background:transparent;border-color:var(--margin);color:var(--margin)}
+.btn:disabled{opacity:.45}
+
+section{margin:28px 0 0}
+h2{font-family:var(--serif);font-size:22px;font-weight:600;margin:0 0 10px;line-height:1.2}
+h3{font-size:17px;margin:18px 0 6px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.thought{font-family:var(--serif);font-size:21px;line-height:1.35;margin:0;padding-left:14px;border-left:2px solid var(--margin)}
+
+/* módválasztó */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:7px 13px;font-size:15px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.answer{margin-top:12px;background:var(--card);border-radius:10px;padding:14px 16px;border:1px solid var(--line)}
+.answer p{margin:0 0 10px}
+
+/* listák */
+.list{list-style:none;margin:0;padding:0;background:var(--card);border-radius:12px;border:1px solid var(--line);overflow:hidden}
+.list>li+li{border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;background:none;text-align:left;cursor:pointer;text-decoration:none}
+.item .grow{flex:1;min-width:0}
+.item b{display:block;font-weight:600}
+.item small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+.chev{width:16px;height:16px;flex:none;color:var(--muted)}
+details.item-d{padding:0}
+details.item-d>summary{list-style:none;padding:14px 16px;cursor:pointer}
+details.item-d>summary::-webkit-details-marker{display:none}
+details.item-d>summary b{font-weight:600}
+details.item-d>summary small{display:block;color:var(--muted);font-size:14px;margin-top:2px;font-family:var(--serif);font-style:italic}
+details.item-d .d-body{padding:0 16px 16px;font-size:16px}
+details.item-d .d-body p{margin:0 0 8px}
+
+/* űrlap */
+label.f{display:block;margin:0 0 16px}
+label.f>span{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+label.f>em{display:block;font-style:normal;color:var(--muted);font-size:14px;margin:-2px 0 6px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px 12px;font-size:17px}
+textarea{min-height:84px;resize:vertical;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--margin)}
+.rangeval{font-variant-numeric:tabular-nums;font-weight:600}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:560px){.two{grid-template-columns:1fr 1fr}}
+
+/* szegmens */
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:3px;margin:0 0 16px}
+.seg button{flex:1;border:0;background:none;padding:8px 6px;border-radius:8px;font-size:15px;cursor:pointer;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* bejegyzés */
+.entry dl{margin:0}
+.entry dt{font-size:14px;color:var(--muted);margin-top:12px}
+.entry dd{margin:2px 0 0;white-space:pre-wrap}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:22px 18px;text-align:left}
+.empty p{margin:0 0 12px}
+
+/* minta */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,40%) 1fr 28px;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--margin);opacity:.8}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+.steps{padding-left:22px;margin:0}
+.steps li{margin:0 0 8px}
+.note{font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin:12px 0}
+code.url{display:block;word-break:break-all;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
+
+/* alsó sáv */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);
+  border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + var(--safe-b));z-index:10}
+nav.tabs a{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:11px;color:var(--muted);text-decoration:none}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current="page"]{color:var(--ink)}
+nav.tabs a[aria-current="page"] svg{color:var(--margin)}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-size:15px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<nav class="tabs" aria-label="Fő menü">
+  <a href="#/ma" data-tab="ma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.5c3-1.5 5 1 8.5-.5s5.5-1 8.5 0"/></svg>Ma</a>
+  <a href="#/naplo" data-tab="naplo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H6z"/><path d="M6 3.5v17M9.5 8h6M9.5 11.5h6M9.5 15h4"/></svg>Napló</a>
+  <a href="#/gyak" data-tab="gyak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.5l3 2"/></svg>Gyakorlatok</a>
+  <a href="#/tudas" data-tab="tudas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5c3-1 5.5-1 8 .8 2.5-1.8 5-1.8 8-.8v13c-3-1-5.5-1-8 .8-2.5-1.8-5-1.8-8-.8z"/><path d="M12 6.3v13"/></svg>Tudástár</a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="adatok.js"></script>
+<script>
+(function(){
+'use strict';
+const D = window.ADATOK;
+const ERTESITES_URL = 'https://molnarzsoltphoto.github.io/Abigel/sematerapia/ertesites.json';
+const KULCS = 'meder.v1';
+const app = document.getElementById('app');
+
+/* ---------- tár ---------- */
+function ures(){ return { bejegyzesek: [], kiserletek: [], sajatKartyak: [], kedvencek: [], checkins: [] }; }
+let T;
+try { T = Object.assign(ures(), JSON.parse(localStorage.getItem(KULCS) || '{}')); } catch (e) { T = ures(); }
+function ment(){ try { localStorage.setItem(KULCS, JSON.stringify(T)); } catch (e) { toast('Nem sikerült menteni: megtelt a tárhely.'); } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- segédek ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const semaNev = k => (D.SEMAK.find(s => s.k === k) || D.MODOK.find(m => m.k === k) || {}).nev || '';
+const rovidNev = k => semaNev(k).split(' /')[0];
+const napSzam = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+const datumSzoveg = iso => new Date(iso).toLocaleDateString('hu-HU', { month: 'long', day: 'numeric', weekday: 'long' });
+const idoSzoveg = iso => new Date(iso).toLocaleString('hu-HU', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const nagy = s => s.charAt(0).toUpperCase() + s.slice(1);
+const nevelo = s => /^[aáeéiíoóöőuúüű]/i.test(s) ? 'az' : 'a';
+const CHEV = '<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg>';
+const BACK = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 3L5 9l6 6"/></svg>';
+let toastTimer;
+function toast(msg){ const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200); }
+function vissza(href, szoveg){ return `<a class="back" href="${href}">${BACK}${esc(szoveg)}</a>`; }
+
+function pakli(){
+  return D.KARTYAK.map((k, i) => Object.assign({ id: 'b' + i, sajat: false }, k))
+    .concat(T.sajatKartyak.map(k => Object.assign({ sajat: true }, k)));
+}
+
+/* ---------- gyakorlatok ---------- */
+const GYAK = [
+  { k: 'naplo', cim: 'Sémanapló', le: 'Egy erős érzelmi pillanat végiggondolása hét kérdésben.', perc: '10 perc' },
+  { k: 'szukseglet', cim: 'Mire van most szükségem?', le: 'Az érzés mögötti szükséglet megkeresése, és egy kis lépés felé.', perc: '2 perc' },
+  { k: 'szekmunka', cim: 'Írásos székmunka', le: 'Leírod, mit mond a belső kritikus, és válaszolsz neki.', perc: '10 perc' },
+  { k: 'merleg', cim: 'Bizonyítékmérleg', le: 'Mi szól a séma mellett, és mi ellene?', perc: '10 perc' },
+  { k: 'kiserlet', cim: 'Viselkedési kísérlet', le: 'Egy kis lépés a régi mintával szemben: előtte jóslat, utána valóság.', perc: '15 perc' },
+  { k: 'kartya', cim: 'Saját sémakártya', le: 'Megírod a saját kártyádat, és bekerül a pakliba.', perc: '15 perc' },
+  { k: 'hely', cim: 'Biztonságos hely', le: 'Rövid képzeleti gyakorlat a megnyugváshoz.', perc: '5 perc' },
+  { k: 'boldog', cim: 'Boldog gyermek', le: 'Egy ötlet valamire, aminek nincs haszna, csak öröme.', perc: 'ami belefér' }
+];
+
+/* ---------- nézetek ---------- */
+let maiValasztas = null; // { nap, id }
+let fordult = false;
+let kivalasztottMod = null;
+
+function viewMa(){
+  const p = pakli();
+  const nap = napSzam();
+  let kartya = p[nap % p.length];
+  if (maiValasztas && maiValasztas.nap === nap) kartya = p.find(k => k.id === maiValasztas.id) || kartya;
+  const gondolat = D.GONDOLATOK[nap % D.GONDOLATOK.length];
+  const gyak = GYAK[nap % GYAK.length];
+  const kedvenc = T.kedvencek.includes(kartya.id);
+  const fej = kartya.sajat ? 'Saját kártya' : (D.SEMAK.some(s => s.k === kartya.s) ? 'Séma' : 'Mód');
+  const mod = kivalasztottMod && D.MODOK.find(m => m.k === kivalasztottMod);
+  return `
+  <div class="top">
+    <div><h1>${esc(nagy(datumSzoveg(new Date())))}</h1></div>
+    <a class="iconbtn" href="#/beall" aria-label="Beállítások"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
+  </div>
+
+  <div class="deck">
+    <button class="flip${fordult ? ' turned' : ''}" id="flip" aria-label="Kártya megfordítása">
+      <div class="face" aria-hidden="${fordult}">
+        <div class="cardhead"><span>${fej}: ${esc(kartya.cim)}</span><span>${kedvenc ? '★' : ''}</span></div>
+        <div class="redline"></div>
+        <div class="ruled"><div class="front-q"><span>${esc(kartya.elol)}</span></div></div>
+        <div class="hint">Koppints a kártyára, és fordítsd meg.</div>
+      </div>
+      <div class="face rev" aria-hidden="${!fordult}">
+        <div class="cardhead"><span class="title-serif">${esc(kartya.cim)}</span><span>${kedvenc ? '★' : ''}</span></div>
+        <div class="redline"></div>
+        <div class="ruled"><p>${esc(kartya.szoveg)}</p></div>
+      </div>
+    </button>
+  </div>
+  <div class="row">
+    <button class="btn ghost small" data-act="masik">Másik kártya</button>
+    <button class="btn ghost small" data-act="kedvenc" data-id="${esc(kartya.id)}">${kedvenc ? '★ Kedvenc' : '☆ Kedvenc'}</button>
+    <a class="btn ghost small" href="#/pakli" style="text-decoration:none">Pakli</a>
+  </div>
+
+  <section>
+    <h2>Melyik részed van most a volánnál?</h2>
+    <div class="chips" role="group" aria-label="Módok">
+      ${D.MODOK.map(m => `<button class="chip" data-mod="${m.k}" aria-pressed="${kivalasztottMod === m.k}">${esc(m.nev)}</button>`).join('')}
+    </div>
+    ${mod ? `<div class="answer"><p>${esc(mod.most)}</p><div class="row"><a class="btn small" href="#/uj/naplo?mod=${mod.k}" style="text-decoration:none">Naplóba írom</a></div></div>` : ''}
+  </section>
+
+  <section>
+    <h2>Mai gondolat</h2>
+    <p class="thought">${esc(gondolat)}</p>
+  </section>
+
+  <section>
+    <h2>Mai gyakorlat</h2>
+    <ul class="list"><li><a class="item" href="#/gyak/${gyak.k}"><span class="grow"><b>${esc(gyak.cim)}</b><small>${esc(gyak.le)} · ${esc(gyak.perc)}</small></span>${CHEV}</a></li></ul>
+  </section>`;
+}
+
+function viewPakli(param){
+  const szuro = param.get('sz') || 'mind';
+  let p = pakli();
+  if (szuro === 'kedvenc') p = p.filter(k => T.kedvencek.includes(k.id));
+  if (szuro === 'sajat') p = p.filter(k => k.sajat);
+  return `${vissza('#/ma', 'Ma')}
+  <div class="top"><div><h1>Kártyapakli</h1><p>${pakli().length} kártya. Koppints egyre, és az lesz a mai.</p></div></div>
+  <div class="seg" role="tablist">
+    ${[['mind', 'Összes'], ['kedvenc', 'Kedvencek'], ['sajat', 'Sajátok']].map(([k, n]) => `<button role="tab" aria-selected="${szuro === k}" data-go="#/pakli?sz=${k}">${n}</button>`).join('')}
+  </div>
+  ${p.length ? `<ul class="list">${p.map(k => `<li><button class="item" data-valaszt="${esc(k.id)}"><span class="grow"><b>${esc(k.cim)}${T.kedvencek.includes(k.id) ? ' ★' : ''}</b><small>${esc(k.elol)}</small></span>${CHEV}</button></li>`).join('')}</ul>`
+    : `<div class="empty"><p>${szuro === 'sajat' ? 'Még nincs saját kártyád. A saját helyzeteidre írt kártya működik a legjobban.' : 'Még nincs kedvenced. A kártyán a „Kedvencnek jelölöm” gombbal jelölhetsz meg egyet.'}</p>${szuro === 'sajat' ? '<a class="btn small" href="#/gyak/kartya" style="text-decoration:none">Saját kártya írása</a>' : ''}</div>`}
+  ${T.sajatKartyak.length && szuro === 'sajat' ? '<p class="small muted" style="margin-top:12px">Saját kártyát a Gyakorlatok → Saját sémakártya menüben írhatsz vagy törölhetsz.</p>' : ''}`;
+}
+
+const TIPUS = { naplo: 'Sémanapló', szekmunka: 'Székmunka', merleg: 'Bizonyítékmérleg', szukseglet: 'Szükséglet' };
+
+function bejegyzesCim(b){
+  if (b.t === 'naplo') return b.helyzet || 'Sémanapló';
+  if (b.t === 'szekmunka') return (b.kritikus || '').slice(0, 60) || 'Székmunka';
+  if (b.t === 'merleg') return rovidNev(b.sema) || 'Bizonyítékmérleg';
+  if (b.t === 'szukseglet') return (D.SZUKSEGLETEK.find(s => s.k === b.szuks) || {}).nev || 'Szükséglet';
+  return 'Bejegyzés';
+}
+
+function viewNaplo(param){
+  const fül = param.get('f') || 'bej';
+  let tart = '';
+  if (fül === 'bej'){
+    const lista = T.bejegyzesek.slice().sort((a, b) => b.datum.localeCompare(a.datum));
+    tart = lista.length ? `<ul class="list">${lista.map(b => `<li><a class="item" href="#/bej/${b.id}"><span class="grow"><b>${esc(bejegyzesCim(b))}</b><small>${esc(TIPUS[b.t] || '')} · ${esc(idoSzoveg(b.datum))}${b.sema ? ' · ' + esc(rovidNev(b.sema)) : ''}</small></span>${CHEV}</a></li>`).join('')}</ul>`
+      : `<div class="empty"><p>Még nincs bejegyzésed. Ha ma volt egy pillanat, amikor a helyzethez képest túl erősen reagáltál, írd le.</p><a class="btn small" href="#/uj/naplo" style="text-decoration:none">Első bejegyzés</a></div>`;
+  } else if (fül === 'kis'){
+    const lista = T.kiserletek.slice().sort((a, b) => b.datum.localeCompare(a.datum));
+    tart = lista.length ? `<ul class="list">${lista.map(k => `<li><a class="item" href="#/kis/${k.id}"><span class="grow"><b>${esc(k.mit)}</b><small>${k.tortent ? 'Kiértékelve' : 'Kiértékelésre vár'} · ${esc(idoSzoveg(k.datum))}</small></span>${CHEV}</a></li>`).join('')}</ul>`
+      : `<div class="empty"><p>Még nincs kísérleted. Egy kísérlet egy kicsi, tudatos lépés a régi mintával szemben.</p><a class="btn small" href="#/gyak/kiserlet" style="text-decoration:none">Kísérlet tervezése</a></div>`;
+  } else {
+    tart = mintazat();
+  }
+  return `<div class="top"><div><h1>Napló</h1></div><a class="iconbtn" href="#/uj/naplo" aria-label="Új bejegyzés"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></a></div>
+  <div class="seg" role="tablist">
+    ${[['bej', 'Bejegyzések'], ['kis', 'Kísérletek'], ['min', 'Mintázatok']].map(([k, n]) => `<button role="tab" aria-selected="${fül === k}" data-go="#/naplo?f=${k}">${n}</button>`).join('')}
+  </div>${tart}`;
+}
+
+function mintazat(){
+  const hatar = Date.now() - 30 * 864e5;
+  const szamol = (lista, kulcs) => { const m = {}; lista.forEach(x => { if (x[kulcs] && new Date(x.datum).getTime() >= hatar) m[x[kulcs]] = (m[x[kulcs]] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const semak = szamol(T.bejegyzesek, 'sema');
+  const modok = szamol(T.checkins.concat(T.bejegyzesek), 'mod');
+  const rajz = arr => { const max = Math.max(1, ...arr.map(x => x[1])); return `<div class="bars">${arr.map(([k, n]) => `<div class="bar"><span>${esc(rovidNev(k))}</span><i style="width:${Math.round(n / max * 100)}%"></i><span>${n}</span></div>`).join('')}</div>`; };
+  const intenz = T.bejegyzesek.filter(b => b.t === 'naplo' && new Date(b.datum).getTime() >= hatar && b.intenzitas != null);
+  const atlag = intenz.length ? (intenz.reduce((s, b) => s + Number(b.intenzitas), 0) / intenz.length).toFixed(1) : null;
+  if (!semak.length && !modok.length) return `<div class="empty"><p>Az utolsó 30 napból még nincs adat. Ide akkor kerül valami, ha a naplóban megjelölsz egy sémát, vagy a Ma oldalon kiválasztasz egy módot.</p></div>`;
+  return `<p class="muted small" style="margin-top:0">Az utolsó 30 nap. ${atlag ? `A naplóbejegyzések átlagos érzelmi intenzitása ${atlag}/10.` : ''}</p>
+  ${semak.length ? `<h3>Leggyakoribb sémák</h3>${rajz(semak)}` : ''}
+  ${modok.length ? `<h3>Leggyakoribb módok</h3>${rajz(modok)}` : ''}`;
+}
+
+function sel(nev, opciok, ertek, ures){
+  return `<select name="${nev}"><option value="">${esc(ures)}</option>${opciok.map(o => `<option value="${o.k}"${o.k === ertek ? ' selected' : ''}>${esc(o.nev)}</option>`).join('')}</select>`;
+}
+
+function viewUjNaplo(param){
+  const mod = param.get('mod') || '';
+  return `${vissza('#/naplo', 'Napló')}
+  <div class="top"><div><h1>Sémanapló</h1><p>Írd le a helyzet után, vagy este. Nem kell minden mezőt kitölteni.</p></div></div>
+  <form id="urlap" data-tipus="naplo">
+    <label class="f"><span>Mi történt pontosan?</span><em>Csak a tények, értelmezés nélkül.</em><textarea name="helyzet" required></textarea></label>
+    <label class="f"><span>Mit éreztem, és hol a testemben?</span><input type="text" name="erzes" placeholder="pl. szégyen, gombóc a torkomban"></label>
+    <label class="f"><span>Milyen erős volt? <span class="rangeval" id="rv">5</span>/10</span><input type="range" name="intenzitas" min="0" max="10" value="5"></label>
+    <label class="f"><span>Mit mondtam magamnak?</span><textarea name="gondolat"></textarea></label>
+    <div class="two">
+      <label class="f"><span>Melyik séma?</span>${sel('sema', D.SEMAK, '', 'Nem tudom')}</label>
+      <label class="f"><span>Melyik részem beszélt?</span>${sel('mod', D.MODOK, mod, 'Nem tudom')}</label>
+    </div>
+    <label class="f"><span>Mennyi igazság van benne?</span><em>Néha van valós aggodalom is. Azt is érdemes kimondani.</em><textarea name="valos"></textarea></label>
+    <label class="f"><span>Mit tettem, vagy mit akartam tenni?</span><textarea name="regi"></textarea></label>
+    <label class="f"><span>Mit tenne az Egészséges felnőtt énem?</span><textarea name="felnott"></textarea></label>
+    <button class="btn" type="submit">Bejegyzés mentése</button>
+  </form>`;
+}
+
+const MEZOK = {
+  naplo: [['helyzet', 'Mi történt'], ['erzes', 'Érzés és testi érzet'], ['intenzitas', 'Erősség (0–10)'], ['gondolat', 'Gondolat'], ['sema', 'Séma'], ['mod', 'Mód'], ['valos', 'Valós aggodalom'], ['regi', 'Régi reakció'], ['felnott', 'Egészséges felnőtt reakció']],
+  szekmunka: [['kritikus', 'A belső kritikus'], ['felnott', 'Az Egészséges felnőtt válasza']],
+  merleg: [['sema', 'Séma'], ['mellette', 'Mellette szól'], ['ellene', 'Ellene szól'], ['kiegyensulyozott', 'Kiegyensúlyozott mondat']],
+  szukseglet: [['szuks', 'Szükséglet'], ['lepes', 'A kis lépés']]
+};
+
+function mezoErtek(k, v){
+  if (k === 'sema' || k === 'mod') return semaNev(v);
+  if (k === 'szuks') return (D.SZUKSEGLETEK.find(s => s.k === v) || {}).nev || v;
+  return v;
+}
+
+function viewBejegyzes(id){
+  const b = T.bejegyzesek.find(x => x.id === id);
+  if (!b) return `${vissza('#/naplo', 'Napló')}<div class="empty"><p>Ez a bejegyzés már nincs meg.</p></div>`;
+  const mezok = (MEZOK[b.t] || []).filter(([k]) => b[k] !== undefined && b[k] !== '');
+  return `${vissza('#/naplo', 'Napló')}
+  <div class="top"><div><h1>${esc(TIPUS[b.t] || 'Bejegyzés')}</h1><p>${esc(idoSzoveg(b.datum))}</p></div></div>
+  <div class="entry answer"><dl>${mezok.map(([k, n]) => `<dt>${esc(n)}</dt><dd>${esc(mezoErtek(k, b[k]))}</dd>`).join('')}</dl></div>
+  <div class="row" style="margin-top:16px"><button class="btn danger small" data-torol-bej="${esc(b.id)}">Bejegyzés törlése</button></div>`;
+}
+
+function viewKiserlet(id){
+  const k = T.kiserletek.find(x => x.id === id);
+  if (!k) return `${vissza('#/naplo?f=kis', 'Kísérletek')}<div class="empty"><p>Ez a kísérlet már nincs meg.</p></div>`;
+  return `${vissza('#/naplo?f=kis', 'Kísérletek')}
+  <div class="top"><div><h1>Viselkedési kísérlet</h1><p>${esc(idoSzoveg(k.datum))}</p></div></div>
+  <div class="entry answer"><dl>
+    <dt>Amit teszek</dt><dd>${esc(k.mit)}</dd>
+    ${k.sema ? `<dt>Séma</dt><dd>${esc(semaNev(k.sema))}</dd>` : ''}
+    <dt>Amitől tartok</dt><dd>${esc(k.joslat)}</dd>
+    <dt>Mennyire hittem előtte</dt><dd>${esc(k.hit)}%</dd>
+    ${k.tortent ? `<dt>Ami történt</dt><dd>${esc(k.tortent)}</dd><dt>Mennyire hiszem most</dt><dd>${esc(k.hitUtana)}%</dd>${k.tanulsag ? `<dt>Amit tanultam</dt><dd>${esc(k.tanulsag)}</dd>` : ''}` : ''}
+  </dl></div>
+  ${k.tortent ? '' : `<section><h2>Kiértékelés</h2>
+  <form id="kisErt" data-id="${esc(k.id)}">
+    <label class="f"><span>Mi történt valójában?</span><textarea name="tortent" required></textarea></label>
+    <label class="f"><span>Mennyire hiszed most a jóslatot? <span class="rangeval" id="rv">${esc(k.hit)}</span>%</span><input type="range" name="hitUtana" min="0" max="100" step="5" value="${esc(k.hit)}"></label>
+    <label class="f"><span>Mit tanultál belőle?</span><textarea name="tanulsag"></textarea></label>
+    <button class="btn" type="submit">Kiértékelés mentése</button>
+  </form></section>`}
+  <div class="row" style="margin-top:16px"><button class="btn danger small" data-torol-kis="${esc(k.id)}">Kísérlet törlése</button></div>`;
+}
+
+function viewGyak(){
+  return `<div class="top"><div><h1>Gyakorlatok</h1><p>A változás nagy része két terápiás alkalom között történik. Ezek a gyakorlatok egyedül is mennek.</p></div></div>
+  <ul class="list">${GYAK.map(g => `<li><a class="item" href="#/gyak/${g.k}"><span class="grow"><b>${esc(g.cim)}</b><small>${esc(g.le)} · ${esc(g.perc)}</small></span>${CHEV}</a></li>`).join('')}</ul>`;
+}
+
+let szuksValasztas = null;
+let boldogIdx = Math.floor(Math.random() * D.BOLDOG_OTLETEK.length);
+
+function viewGyakDetail(k){
+  const g = GYAK.find(x => x.k === k);
+  if (!g) return viewGyak();
+  const fej = `${vissza('#/gyak', 'Gyakorlatok')}<div class="top"><div><h1>${esc(g.cim)}</h1><p>${esc(g.le)}</p></div></div>`;
+
+  if (k === 'naplo') return fej + `
+    <p>Amikor a helyzethez képest túl erős érzelmet élsz át, utána írd le hét kérdésben, mi történt. Néhány hét után kirajzolódik, mely helyzetek, emberek és napszakok indítják be a sémáidat.</p>
+    <ol class="steps"><li>Mi történt pontosan?</li><li>Mit éreztem, hol a testemben, milyen erősen?</li><li>Mit mondtam magamnak?</li><li>Melyik séma és melyik részem volt ez?</li><li>Mennyi igazság van benne?</li><li>Mit tettem, vagy mit akartam tenni?</li><li>Mit tenne az Egészséges felnőtt énem?</li></ol>
+    <div class="row" style="margin-top:16px"><a class="btn" href="#/uj/naplo" style="text-decoration:none">Új bejegyzés</a></div>`;
+
+  if (k === 'szukseglet'){
+    const sz = szuksValasztas && D.SZUKSEGLETEK.find(s => s.k === szuksValasztas);
+    return fej + `
+    <p>Ha feszült, ingerült vagy üres vagy, kérdezd meg magadtól: mire van most valójában szükségem? Válassz egyet.</p>
+    <ul class="list">${D.SZUKSEGLETEK.map(s => `<li><button class="item" data-szuks="${s.k}" aria-pressed="${szuksValasztas === s.k}"><span class="grow"><b>${esc(s.nev)}${szuksValasztas === s.k ? ' ✓' : ''}</b><small>${esc(s.le)}</small></span></button></li>`).join('')}</ul>
+    ${sz ? `<section><h2>Egy kis lépés felé</h2><p class="muted small">Válassz egyet, vagy írj sajátot.</p>
+      <form id="urlap" data-tipus="szukseglet"><input type="hidden" name="szuks" value="${sz.k}">
+        <div class="chips" style="margin-bottom:12px">${sz.lepesek.map(l => `<button type="button" class="chip" data-lepes="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+        <label class="f"><span>Ezt teszem most</span><textarea name="lepes" required></textarea></label>
+        <button class="btn" type="submit">Mentés a naplóba</button></form></section>` : ''}`;
+  }
+
+  if (k === 'szekmunka') return fej + `
+    <p>A terápiában a különböző részek külön székre kerülnek. Itt írásban csinálod: előbb szó szerint leírod, mit mond a belső kritikus, aztán az Egészséges felnőtt válaszol neki.</p>
+    <div class="note">A kritikussal nem kell vitatkozni, és nem kell meggyőzni. Határt kell szabni neki. Nem egyenrangú vitapartner.</div>
+    <form id="urlap" data-tipus="szekmunka">
+      <label class="f"><span>A belső kritikus mondja</span><em>Szó szerint, ahogy a fejedben szól.</em><textarea name="kritikus" required placeholder="pl. Már megint elrontottad, mindenki látja, milyen béna vagy."></textarea></label>
+      <label class="f"><span>Az Egészséges felnőtt válaszol</span><em>Határozottan, nem bocsánatkérően.</em><textarea name="felnott" required placeholder="pl. Nem beszélhetsz így velem. Hibáztam, ahogy mindenki, és kijavítom."></textarea></label>
+      <button class="btn" type="submit">Mentés a naplóba</button>
+    </form>`;
+
+  if (k === 'merleg') return fej + `
+    <p>A séma úgy működik, mint egy elfogult bíró: csak a mellette szóló bizonyítékokat engedi be. Itt mindkét oldalt leírod, aztán megfogalmazol egy kiegyensúlyozott mondatot.</p>
+    <form id="urlap" data-tipus="merleg">
+      <label class="f"><span>Melyik sémáról van szó?</span>${sel('sema', D.SEMAK, '', 'Válassz')}</label>
+      <label class="f"><span>Mi szól mellette?</span><textarea name="mellette"></textarea></label>
+      <label class="f"><span>Mi szól ellene?</span><em>Mit mondana valaki, aki jól ismer és szeret?</em><textarea name="ellene"></textarea></label>
+      <label class="f"><span>Kiegyensúlyozott mondat</span><textarea name="kiegyensulyozott" required placeholder="pl. Néha hibázom, de a munkámat többnyire jónak tartják."></textarea></label>
+      <button class="btn" type="submit">Mentés a naplóba</button>
+    </form>`;
+
+  if (k === 'kiserlet') return fej + `
+    <p>A belátás egyedül kevés: az új viselkedést a valóságban kell kipróbálni. Legyen kicsi, hogy sikerüljön. Előtte leírod, mitől tartasz, utána azt, hogy mi történt. A sémák jóslatai ritkán teljesülnek.</p>
+    <div class="note">Ötletek: nemet mondasz egy kisebb kérésre; kimondod valakinek, hogy valami rosszul esett; megosztasz valamit, és nem nézegeted a reakciókat; elmész egy eseményre, és két emberrel beszélsz.</div>
+    <form id="kisUj">
+      <label class="f"><span>Mit teszel?</span><input type="text" name="mit" required placeholder="pl. Pénteken nemet mondok a plusz feladatra."></label>
+      <label class="f"><span>Melyik séma ellen?</span>${sel('sema', D.SEMAK, '', 'Nem tudom')}</label>
+      <label class="f"><span>Mitől tartasz, mi fog történni?</span><textarea name="joslat" required></textarea></label>
+      <label class="f"><span>Mennyire hiszed ezt most? <span class="rangeval" id="rv">70</span>%</span><input type="range" name="hit" min="0" max="100" step="5" value="70"></label>
+      <button class="btn" type="submit">Kísérlet mentése</button>
+    </form>`;
+
+  if (k === 'kartya') return fej + viewKartyaSzerk();
+
+  if (k === 'hely') return fej + `
+    <div class="note">Ez egy megnyugtató gyakorlat, nem emlékfeldolgozás. Ha nehéz emlékek jönnének elő, nyisd ki a szemed, és foglalkozz mással. Fájdalmas vagy traumatikus emlékekkel terapeutával érdemes dolgozni.</div>
+    <ol class="steps">
+      <li>Ülj le kényelmesen. Vegyél három lassú lélegzetet, a kilégzés legyen hosszabb a belégzésnél.</li>
+      <li>Képzelj el egy helyet, ahol biztonságban és nyugodtan érzed magad. Lehet valódi vagy kitalált.</li>
+      <li>Nézz körül: milyen színeket látsz? Milyen a fény?</li>
+      <li>Mit hallasz? Mit érzel a bőrödön: meleget, szelet, a talajt a lábad alatt?</li>
+      <li>Figyeld meg, hol érzed a nyugalmat a testedben. Maradj ott egy-két percig.</li>
+      <li>Adj a helynek egy szót. Később ez a szó segít gyorsan visszatalálni ide.</li>
+      <li>Lassan nyisd ki a szemed, és nézz körül ott, ahol most vagy.</li>
+    </ol>`;
+
+  if (k === 'boldog') return fej + `
+    <p>A sématerápia nem csak a sebekről szól. A Boldog gyermek részed kíváncsi, játékos és spontán, és ellensúlyozza a kritikus és követelő hangokat. A pihenés szükséglet, nem jutalom.</p>
+    <div class="answer"><p class="title-serif" style="margin:0">${esc(D.BOLDOG_OTLETEK[boldogIdx])}</p></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost small" data-act="boldog">Másik ötlet</button></div>`;
+  return fej;
+}
+
+function kartyaSzoveg(f){
+  const nev = f.sema ? rovidNev(f.sema).toLowerCase() : '';
+  const r = [];
+  if (f.erzes) r.push(`Most azt érzem, hogy ${f.erzes.replace(/\.$/, '')}.`);
+  if (nev) r.push(`Ez ${nevelo(nev)} ${nev} sémám${f.eredet ? ', ' + f.eredet.replace(/\.$/, '') : ''}.`);
+  if (f.valosag) r.push(`A valóság az, hogy ${f.valosag.replace(/\.$/, '')}.`);
+  if (f.kesztetes || f.inkabb) r.push(`${f.kesztetes ? `Bár késztetést érzek, hogy ${f.kesztetes.replace(/\.$/, '')}, ` : ''}${f.kesztetes ? 'inkább' : 'Inkább'} ${(f.inkabb || '…').replace(/\.$/, '')}.`);
+  if (f.zaro) r.push(f.zaro);
+  return r.join(' ');
+}
+
+function viewKartyaSzerk(){
+  return `
+  <p>A legjobban a saját helyzeteidre, a saját szavaiddal írt kártya működik. Nyugodt állapotban írd meg, és akkor olvasd el, amikor a séma beindul.</p>
+  <form id="kartyaUrlap">
+    <label class="f"><span>Mikor kell ez a kártya?</span><em>Ez lesz a kártya eleje.</em><input type="text" name="elol" required placeholder="pl. Amikor a főnököm kritizál egy megbeszélésen."></label>
+    <label class="f"><span>Mit érzek ilyenkor?</span><em>„Most azt érzem, hogy…”</em><input type="text" name="erzes" placeholder="pl. semmit sem érek"></label>
+    <label class="f"><span>Melyik séma ez?</span>${sel('sema', D.SEMAK, '', 'Válassz')}</label>
+    <label class="f"><span>Honnan jön?</span><em>„Ez a … sémám, …”</em><input type="text" name="eredet" placeholder="pl. abból, hogy otthon csak a hibáimat vették észre"></label>
+    <label class="f"><span>Mi a valóság?</span><em>„A valóság az, hogy…”</em><input type="text" name="valosag" placeholder="pl. a munkám többségét jónak tartják"></label>
+    <label class="f"><span>Mi a késztetés?</span><em>„Bár késztetést érzek, hogy…”</em><input type="text" name="kesztetes" placeholder="pl. visszavágjak vagy napokig rágódjak"></label>
+    <label class="f"><span>Mit teszek inkább?</span><em>„…inkább…”</em><input type="text" name="inkabb" required placeholder="pl. megkérdezem, mi a konkrét elvárás"></label>
+    <label class="f"><span>Záró mondat (nem kötelező)</span><input type="text" name="zaro" placeholder="pl. Hibákkal együtt is elég jó vagyok."></label>
+    <h3>Így fog szólni</h3>
+    <div class="answer"><p class="title-serif" id="elonezet" style="font-weight:400;font-size:18px;margin:0">…</p></div>
+    <div class="row" style="margin-top:14px"><button class="btn" type="submit">Kártya mentése</button></div>
+  </form>
+  ${T.sajatKartyak.length ? `<section><h2>Saját kártyáid</h2><ul class="list">${T.sajatKartyak.map(k => `<li><div class="item"><span class="grow"><b>${esc(k.cim)}</b><small>${esc(k.elol)}</small></span><button class="btn danger small" data-torol-kartya="${esc(k.id)}">Törlés</button></div></li>`).join('')}</ul></section>` : ''}`;
+}
+
+function viewTudas(){
+  const tartomanyok = [...new Set(D.SEMAK.map(s => s.tart))];
+  const csoportok = [...new Set(D.MODOK.map(m => m.csoport))];
+  return `<div class="top"><div><h1>Tudástár</h1><p>A sématerápia fogalmai röviden, a saját mintáid felismeréséhez.</p></div></div>
+  <section style="margin-top:0"><h2>Öt alapvető szükséglet</h2>
+    <p class="muted small">Ahol ezek valamelyike gyerekkorban tartósan nem teljesült, ott sémák alakulhatnak ki.</p>
+    <ul class="list">${D.SZUKSEGLETEK.map(s => `<li><div class="item"><span class="grow"><b>${esc(s.nev)}</b><small>${esc(s.le)}</small></span></div></li>`).join('')}</ul>
+  </section>
+  <section><h2>A 18 séma</h2>
+    ${tartomanyok.map(t => `<h3>${esc(t)}</h3><ul class="list">${D.SEMAK.filter(s => s.tart === t).map(s => `<li><details class="item-d"><summary><b>${esc(s.nev)}</b><small>„${esc(s.mondat)}”</small></summary><div class="d-body"><p><span class="muted">Jelek:</span> ${esc(s.jelek)}</p><p><span class="muted">Ami segít:</span> ${esc(s.segit)}</p><p><a href="#/pakli" data-valaszt-sema="${s.k}">Kártya ehhez a sémához</a></p></div></details></li>`).join('')}</ul>`).join('')}
+  </section>
+  <section><h2>Módok</h2>
+    <p class="muted small">A séma tartós vonás, a mód pillanatnyi állapot: az, hogy épp melyik részed van a volánnál.</p>
+    ${csoportok.map(c => `<h3>${esc(c)}</h3><ul class="list">${D.MODOK.filter(m => m.csoport === c).map(m => `<li><details class="item-d"><summary><b>${esc(m.nev)}</b></summary><div class="d-body"><p>${esc(m.le)}</p><p><span class="muted">Ilyenkor:</span> ${esc(m.most)}</p></div></details></li>`).join('')}</ul>`).join('')}
+  </section>
+  <section><h2>Három megküzdési stílus</h2>
+    <p class="muted small">Mindhárom rövid távon csillapítja a fájdalmat, hosszú távon megerősíti a sémát.</p>
+    <ul class="list">${D.STILUSOK.map(s => `<li><div class="item"><span class="grow"><b>${esc(s.nev)}</b><small>${esc(s.le)}</small></span></div></li>`).join('')}</ul>
+  </section>
+  ${segitsegBlokk()}`;
+}
+
+function segitsegBlokk(){
+  return `<section><h2>Segítség</h2>
+    <p>Ez az app a gyakorlást segíti, a terápiát nem helyettesíti. Ha a minták évek óta visszatérnek, komolyan rontják a munkát vagy a kapcsolatokat, vagy tartós lehangoltság, szorongás, kiégés is van, érdemes szakemberhez fordulni.</p>
+    <ul class="list">
+      <li><a class="item" href="tel:116123"><span class="grow"><b>116-123</b><small>Lelki elsősegély-telefonszolgálat, ingyenes, éjjel-nappal</small></span>${CHEV}</a></li>
+      <li><a class="item" href="tel:112"><span class="grow"><b>112</b><small>Segélyhívó, életveszély esetén</small></span>${CHEV}</a></li>
+      <li><a class="item" href="https://schematherapysociety.org/Hungary-Training-Programs" target="_blank" rel="noopener"><span class="grow"><b>Sématerapeuta keresése</b><small>Magyar Sématerápiás Egyesület és Nemzetközi Sématerápiás Egyesület (ISST)</small></span>${CHEV}</a></li>
+    </ul></section>`;
+}
+
+function viewBeall(){
+  return `${vissza('#/ma', 'Ma')}
+  <div class="top"><div><h1>Beállítások</h1></div></div>
+  <section style="margin-top:0"><h2>Napi értesítés</h2>
+    <p>A napi gondolatot az iPhone Parancsok appja küldi. Egyszer kell beállítani, utána magától fut.</p>
+    <ol class="steps">
+      <li>Nyisd meg a <b>Parancsok</b> appot, és válaszd az <b>Automatizálás</b> fület.</li>
+      <li>Koppints a <b>+</b> gombra, és válaszd a <b>Napszak</b> (Time of Day) lehetőséget. Állítsd be az időt (pl. 8:00) és a <b>Naponta</b> ismétlést.</li>
+      <li>Jelöld be a <b>Futtatás azonnal</b> (Run Immediately) lehetőséget, és kapcsold ki az <b>Értesítés futtatáskor</b> (Notify When Run) kapcsolót. Koppints a <b>Tovább</b> gombra, és válaszd az <b>Új, üres automatizálás</b> lehetőséget.</li>
+      <li>Add hozzá az <b>URL</b> műveletet, és másold bele ezt a címet:<code class="url" id="url">${esc(ERTESITES_URL)}</code><button class="btn ghost small" data-act="masol">Cím másolása</button></li>
+      <li>Add hozzá az <b>URL tartalmának lekérése</b> (Get Contents of URL) műveletet.</li>
+      <li>Add hozzá az <b>Elem lekérése listából</b> (Get Item from List) műveletet, és állítsd <b>Véletlenszerű elem</b> (Random Item) értékre.</li>
+      <li>Add hozzá az <b>Értesítés megjelenítése</b> (Show Notification) műveletet. A szöveg helyére tedd be az előző lépés eredményét (<b>Elem a listából</b> / Item from List változó), címnek írd be: Meder.</li>
+    </ol>
+    <div class="note">A Parancsok appban a műveletek neve az iOS verziójától függően kicsit eltérhet; az angol nevük zárójelben van. Az értesítés internetkapcsolatot igényel.</div>
+  </section>
+  <section><h2>Adataid</h2>
+    <p>Minden bejegyzés csak ezen a telefonon, ebben az appban tárolódik, sehova nem kerül fel. A főképernyőről indított app és a Safari külön tárolót használ.</p>
+    <p class="muted small">${T.bejegyzesek.length} bejegyzés, ${T.kiserletek.length} kísérlet, ${T.sajatKartyak.length} saját kártya.</p>
+    <div class="row">
+      <button class="btn ghost small" data-act="export">Mentés fájlba</button>
+      <label class="btn ghost small" style="cursor:pointer">Visszatöltés fájlból<input type="file" accept="application/json,.json" id="importFile" class="sr"></label>
+      <button class="btn danger small" data-act="torolMind">Minden adat törlése</button>
+    </div>
+  </section>
+  ${segitsegBlokk()}`;
+}
+
+/* ---------- útválasztás ---------- */
+function render(){
+  const h = location.hash || '#/ma';
+  const [ut, q] = h.slice(2).split('?');
+  const param = new URLSearchParams(q || '');
+  const r = ut.split('/');
+  let html, tab = r[0];
+  switch (r[0]){
+    case 'pakli': html = viewPakli(param); tab = 'ma'; break;
+    case 'beall': html = viewBeall(); tab = 'ma'; break;
+    case 'naplo': html = viewNaplo(param); break;
+    case 'uj': html = viewUjNaplo(param); tab = 'naplo'; break;
+    case 'bej': html = viewBejegyzes(r[1]); tab = 'naplo'; break;
+    case 'kis': html = viewKiserlet(r[1]); tab = 'naplo'; break;
+    case 'gyak': html = r[1] ? viewGyakDetail(r[1]) : viewGyak(); break;
+    case 'tudas': html = viewTudas(); break;
+    default: html = viewMa(); tab = 'ma';
+  }
+  app.innerHTML = html;
+  document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  kotes();
+}
+let elozoUt = '';
+window.addEventListener('hashchange', () => {
+  const ut = (location.hash || '#/ma').split('?')[0];
+  if (ut !== elozoUt) window.scrollTo(0, 0);
+  elozoUt = ut;
+  render();
+});
+
+/* ---------- események ---------- */
+function kotes(){
+  const rv = document.getElementById('rv');
+  app.querySelectorAll('input[type=range]').forEach(i => i.addEventListener('input', () => { if (rv) rv.textContent = i.value; }));
+  const flip = document.getElementById('flip');
+  if (flip) flip.addEventListener('click', () => { fordult = !fordult; flip.classList.toggle('turned', fordult); flip.children[0].setAttribute('aria-hidden', fordult); flip.children[1].setAttribute('aria-hidden', !fordult); });
+
+  const urlap = document.getElementById('urlap');
+  if (urlap) urlap.addEventListener('submit', e => {
+    e.preventDefault();
+    const b = Object.fromEntries(new FormData(urlap));
+    b.id = uid(); b.t = urlap.dataset.tipus; b.datum = new Date().toISOString();
+    T.bejegyzesek.push(b); ment(); szuksValasztas = null;
+    toast('Bejegyzés mentve.');
+    location.hash = '#/naplo';
+  });
+
+  const kisUj = document.getElementById('kisUj');
+  if (kisUj) kisUj.addEventListener('submit', e => {
+    e.preventDefault();
+    const k = Object.fromEntries(new FormData(kisUj));
+    k.id = uid(); k.datum = new Date().toISOString();
+    T.kiserletek.push(k); ment();
+    toast('Kísérlet mentve. Utána itt értékelheted ki.');
+    location.hash = '#/kis/' + k.id;
+  });
+
+  const kisErt = document.getElementById('kisErt');
+  if (kisErt) kisErt.addEventListener('submit', e => {
+    e.preventDefault();
+    const k = T.kiserletek.find(x => x.id === kisErt.dataset.id);
+    Object.assign(k, Object.fromEntries(new FormData(kisErt)), { ertekelve: new Date().toISOString() });
+    ment(); toast('Kiértékelés mentve.'); render();
+  });
+
+  const ku = document.getElementById('kartyaUrlap');
+  if (ku){
+    const frissit = () => { const f = Object.fromEntries(new FormData(ku)); document.getElementById('elonezet').textContent = kartyaSzoveg(f) || '…'; };
+    ku.addEventListener('input', frissit); frissit();
+    ku.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(ku));
+      const k = { id: 's' + uid(), s: f.sema || '', cim: f.sema ? rovidNev(f.sema) + ' (saját)' : 'Saját kártya', elol: f.elol, szoveg: kartyaSzoveg(f) };
+      T.sajatKartyak.push(k); ment();
+      maiValasztas = { nap: napSzam(), id: k.id }; fordult = false;
+      toast('Kártya mentve. Ez lett a mai kártya.');
+      location.hash = '#/ma';
+    });
+  }
+
+  const imp = document.getElementById('importFile');
+  if (imp) imp.addEventListener('change', () => {
+    const f = imp.files[0]; if (!f) return;
+    f.text().then(s => {
+      const uj = JSON.parse(s);
+      if (!uj || !Array.isArray(uj.bejegyzesek)) throw new Error();
+      if (!confirm('A fájl tartalma felülírja a mostani adataidat. Folytatod?')) return;
+      T = Object.assign(ures(), uj); ment(); toast('Adatok visszatöltve.'); render();
+    }).catch(() => toast('Ez a fájl nem Meder-mentés.'));
+  });
+}
+
+app.addEventListener('click', e => {
+  const t = e.target.closest('button, a[data-valaszt-sema]');
+  if (!t) return;
+  const ds = t.dataset;
+  if (ds.go){ location.hash = ds.go; return; }
+  if (ds.mod){ kivalasztottMod = kivalasztottMod === ds.mod ? null : ds.mod; if (kivalasztottMod){ T.checkins.push({ mod: ds.mod, datum: new Date().toISOString() }); ment(); } render(); return; }
+  if (ds.valaszt){ maiValasztas = { nap: napSzam(), id: ds.valaszt }; fordult = false; location.hash = '#/ma'; return; }
+  if (ds.valasztSema){ e.preventDefault(); const k = pakli().find(x => x.s === ds.valasztSema); if (k){ maiValasztas = { nap: napSzam(), id: k.id }; fordult = true; } location.hash = '#/ma'; return; }
+  if (ds.szuks){ szuksValasztas = ds.szuks; render(); return; }
+  if (ds.lepes){ const ta = app.querySelector('textarea[name=lepes]'); ta.value = ds.lepes; ta.focus(); return; }
+  if (ds.torolBej){ if (confirm('Törlöd ezt a bejegyzést? Nem lehet visszavonni.')){ T.bejegyzesek = T.bejegyzesek.filter(b => b.id !== ds.torolBej); ment(); toast('Bejegyzés törölve.'); location.hash = '#/naplo'; } return; }
+  if (ds.torolKis){ if (confirm('Törlöd ezt a kísérletet? Nem lehet visszavonni.')){ T.kiserletek = T.kiserletek.filter(b => b.id !== ds.torolKis); ment(); toast('Kísérlet törölve.'); location.hash = '#/naplo?f=kis'; } return; }
+  if (ds.torolKartya){ if (confirm('Törlöd ezt a kártyát?')){ T.sajatKartyak = T.sajatKartyak.filter(k => k.id !== ds.torolKartya); T.kedvencek = T.kedvencek.filter(id => id !== ds.torolKartya); ment(); toast('Kártya törölve.'); render(); } return; }
+  switch (ds.act){
+    case 'masik': {
+      const p = pakli(); const most = (maiValasztas && maiValasztas.nap === napSzam()) ? maiValasztas.id : p[napSzam() % p.length].id;
+      let uj; do { uj = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && uj.id === most);
+      maiValasztas = { nap: napSzam(), id: uj.id }; fordult = false; render(); break;
+    }
+    case 'kedvenc': {
+      const id = ds.id; T.kedvencek = T.kedvencek.includes(id) ? T.kedvencek.filter(x => x !== id) : T.kedvencek.concat(id); ment(); render(); break;
+    }
+    case 'boldog': boldogIdx = (boldogIdx + 1 + Math.floor(Math.random() * (D.BOLDOG_OTLETEK.length - 1))) % D.BOLDOG_OTLETEK.length; render(); break;
+    case 'masol': navigator.clipboard.writeText(ERTESITES_URL).then(() => toast('Cím kimásolva.'), () => toast('Nem sikerült másolni. Jelöld ki a címet kézzel.')); break;
+    case 'export': exportal(); break;
+    case 'torolMind':
+      if (confirm('Minden bejegyzés, kísérlet és saját kártya törlődik erről a telefonról. Nem lehet visszavonni. Folytatod?')){ T = ures(); ment(); toast('Minden adat törölve.'); render(); }
+      break;
+  }
+});
+
+function exportal(){
+  const nev = 'meder-mentes-' + new Date().toISOString().slice(0, 10) + '.json';
+  const blob = new Blob([JSON.stringify(T, null, 1)], { type: 'application/json' });
+  const file = new File([blob], nev, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })){
+    navigator.share({ files: [file], title: 'Meder mentés' }).catch(() => {});
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nev; document.body.appendChild(a); a.click(); a.remove();
+    toast('Mentés letöltve.');
+  }
+}
+
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
