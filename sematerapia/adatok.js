@@ -199,5 +199,29 @@ const BOLDOG_OTLETEK = [
   'Írj egy rövid üzenetet valakinek, csak mert eszedbe jutott.'
 ];
 
-return { SZUKSEGLETEK, SEMAK, MODOK, STILUSOK, KARTYAK, GONDOLATOK, BOLDOG_OTLETEK };
+
+// Esti beszélgetés: az Egészséges felnőtt lehetséges válaszai sémánként
+const FELNOTT_VALASZOK = {
+  elhagyatottsag: ['Egy késő válasz nem elhagyás. Egyedül is meg tudom tartani magam.', 'Elmondhatom, mire van szükségem, követelés nélkül.', 'Volt már, hogy féltem, és mégsem mentek el.'],
+  bizalmatlansag: ['Nem kell mindenkiben megbíznom, de nem is akar mindenki ártani.', 'A tényekből indulok ki, nem a feltételezésből.', 'A határaimat akkor is meg tudom védeni, ha közel engedek valakit.'],
+  deprivacio: ['Ha kérek, nem vagyok teher.', 'A szükségleteim valódiak, akkor is, ha senki nem látja őket.', 'Kimondhatom, mire vágyom.'],
+  szegyen: ['Egy hiba a munkámról szól, nem rólam.', 'Hibákkal együtt is elfogadható ember vagyok.', 'Nem kell tökéletesnek lennem ahhoz, hogy értékes legyek.'],
+  izolacio: ['Nem kell mindenkihez tartoznom. Elég egy-két valódi kapcsolat.', 'Mások is bizonytalanok, csak nem látszik.', 'Lehetek más, és közben kapcsolódhatok.'],
+  dependencia: ['Sok mindent megoldottam már egyedül.', 'Először én gondolom végig, utána kérdezek.', 'A hibáimból is tanulok.'],
+  serulekenyseg: ['Az ésszerű óvatosságot megtettem, a többit elengedem.', 'Amitől félek, az többnyire nem következik be.', 'Ha baj lesz, meg fogom oldani.'],
+  osszeolvadas: ['Lehet más a véleményem, és ettől még fontosak vagyunk egymásnak.', 'Én mit gondolok erről? Ez is számít.', 'A különállás nem árulás.'],
+  kudarc: ['A haladás nem verseny.', 'Vannak eredményeim, csak a séma nem veszi észre őket.', 'Egy kis lépés is lépés.'],
+  feljogositottsag: ['Mások szükségletei is valódiak.', 'Attól még fontos vagyok, hogy most nem nekem jár elsőként.', 'Ki tudom várni, és el tudom viselni.'],
+  onkontroll: ['A kellemetlen érzés elmúlik, nem kell azonnal menekülnöm.', 'Még tíz perc, aztán pihenhetek.', 'Ki tudom bírni a kényelmetlenséget.'],
+  behodolas: ['Jogom van nemet mondani.', 'A saját akaratom nem önzés.', 'Kérhetek időt, mielőtt válaszolok.'],
+  onfelaldozas: ['Az én szükségleteim is számítanak.', 'Kimerülten senkinek sem tudok jól segíteni.', 'Holnap egy dolgot visszautasítok.'],
+  elismeres: ['Az értékem nem a dicséreteken múlik.', 'Nekem tetszik, amit csináltam? Ez is mérce.', 'Nem kell mindenkinek megfelelnem.'],
+  pesszimizmus: ['A jó dolgok is megtörténnek, csak könnyebb nem észrevenni őket.', 'Ma is volt valami, ami jól alakult.', 'A legrosszabb ritkán következik be.'],
+  gatoltsag: ['Az érzéseim információk, nem gyengeség.', 'Kimondhatom, mit érzek.', 'Lehetek egyszerre erős és érző.'],
+  mercek: ['A 80% itt elég.', 'Az értékem nem a hibátlanságon múlik.', 'A pihenés szükséglet, nem jutalom.'],
+  buntetes: ['Hibáztam, kijavítom, és elengedem.', 'Azt mondom magamnak, amit egy barátomnak mondanék.', 'A jóvátétel többet ér, mint az önostorozás.'],
+  _: ['Nehéz volt, és ez rendben van.', 'Nem kell most mindent megoldanom.', 'Kedves lehetek magamhoz, és közben határozott.']
+};
+
+return { FELNOTT_VALASZOK, SZUKSEGLETEK, SEMAK, MODOK, STILUSOK, KARTYAK, GONDOLATOK, BOLDOG_OTLETEK };
 })();

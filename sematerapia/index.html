@@ -135,6 +135,24 @@ input[type=range]{width:100%;accent-color:var(--margin)}
 .wk.now i{background:var(--margin)}
 .wk .v{font-variant-numeric:tabular-nums}
 .wk .l{white-space:nowrap}
+.b-head{display:flex;align-items:center}
+.b-prog{height:3px;background:var(--line);border-radius:2px;margin:6px 0 18px;overflow:hidden}
+.b-prog i{display:block;height:100%;background:var(--margin);transition:width .4s}
+.b-tr{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.b-msg{max-width:88%;padding:12px 14px;border-radius:14px;line-height:1.45}
+.b-msg.t{align-self:flex-start;background:var(--card);border:1px solid var(--line);font-family:var(--serif);font-size:18px;border-top-left-radius:4px}
+.b-msg.f{align-self:flex-end;background:var(--ink);color:var(--card);font-size:16px;border-top-right-radius:4px}
+.typing{display:flex;gap:5px;padding:16px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:pont 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes pont{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.typing span{animation:none}}
+.b-opts{display:flex;flex-direction:column;gap:8px}
+.b-opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:16px;cursor:pointer;line-height:1.35}
+.b-opt.free{color:var(--muted);border-style:dashed}
+.b-free{display:flex;flex-direction:column;gap:8px}
+.b-free .btn{align-self:flex-end}
+.b-sum dl{margin:0}
 .steps{padding-left:22px;margin:0}
 .steps li{margin:0 0 8px}
 .note{font-size:14px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 12px;margin:12px 0}
@@ -164,6 +182,7 @@ nav.tabs a[aria-current="page"] svg{color:var(--margin)}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="adatok.js"></script>
+<script src="beszelgetes.js"></script>
 <script>
 (function(){
 'use strict';
@@ -201,6 +220,7 @@ function pakli(){
 
 /* ---------- gyakorlatok ---------- */
 const GYAK = [
+  { k: 'beszelgetes', href: '#/beszelgetes', cim: 'Esti beszélgetés', le: 'Vezetett beszélgetés a napodról, kérdésekkel és válaszlehetőségekkel.', perc: 'kb. 12 perc' },
   { k: 'naplo', cim: 'Sémanapló', le: 'Egy erős érzelmi pillanat végiggondolása hét kérdésben.', perc: '10 perc' },
   { k: 'szukseglet', cim: 'Mire van most szükségem?', le: 'Az érzés mögötti szükséglet megkeresése, és egy kis lépés felé.', perc: '2 perc' },
   { k: 'szekmunka', cim: 'Írásos székmunka', le: 'Leírod, mit mond a belső kritikus, és válaszolsz neki.', perc: '10 perc' },
@@ -263,6 +283,9 @@ function viewMa(){
     <p class="muted small" style="margin-top:0">Nyugodtabb állapotban jobban látszik, mi történt. Egyenként egy-két perc.</p>
     <ul class="list">${kibontando.map(b => `<li><a class="item" href="#/uj/naplo?ki=${b.id}"><span class="grow"><b>${esc(b.helyzet)}</b><small>${esc(idoSzoveg(b.datum))}${b.mod ? ' · ' + esc(semaNev(b.mod)) : ''}</small></span>${CHEV}</a></li>`).join('')}</ul></section>` : ''}
 
+  ${window.BESZ.folyamatban() ? `<section><ul class="list"><li><a class="item" href="#/beszelgetes"><span class="grow"><b>Félbehagyott esti beszélgetés</b><small>Ott folytatod, ahol abbahagytad.</small></span>${CHEV}</a></li></ul></section>`
+    : most.getHours() >= 17 ? `<section><ul class="list"><li><a class="item" href="#/beszelgetes"><span class="grow"><b>Esti beszélgetés</b><small>Kb. 12 perc a mai napodról, kérdésekkel és válaszlehetőségekkel.</small></span>${CHEV}</a></li></ul></section>` : ''}
+
   <section>
     <a class="btn" href="#/gyors" style="text-decoration:none;display:block;text-align:center">Gyors bejegyzés</a>
     <p class="muted small" style="margin:8px 0 0">Egy mondat most, a többit este kibonthatod.</p>
@@ -287,7 +310,7 @@ function viewMa(){
 
   <section>
     <h2>Mai gyakorlat</h2>
-    <ul class="list"><li><a class="item" href="#/gyak/${gyak.k}"><span class="grow"><b>${esc(gyak.cim)}</b><small>${esc(gyak.le)} · ${esc(gyak.perc)}</small></span>${CHEV}</a></li></ul>
+    <ul class="list"><li><a class="item" href="${gyak.href || '#/gyak/' + gyak.k}"><span class="grow"><b>${esc(gyak.cim)}</b><small>${esc(gyak.le)} · ${esc(gyak.perc)}</small></span>${CHEV}</a></li></ul>
   </section>`;
 }
 
@@ -306,10 +329,10 @@ function viewPakli(param){
   ${T.sajatKartyak.length && szuro === 'sajat' ? '<p class="small muted" style="margin-top:12px">Saját kártyát a Gyakorlatok → Saját sémakártya menüben írhatsz vagy törölhetsz.</p>' : ''}`;
 }
 
-const TIPUS = { gyors: 'Gyors bejegyzés', naplo: 'Sémanapló', szekmunka: 'Székmunka', merleg: 'Bizonyítékmérleg', szukseglet: 'Szükséglet' };
+const TIPUS = { beszelgetes: 'Esti beszélgetés', gyors: 'Gyors bejegyzés', naplo: 'Sémanapló', szekmunka: 'Székmunka', merleg: 'Bizonyítékmérleg', szukseglet: 'Szükséglet' };
 
 function bejegyzesCim(b){
-  if (b.t === 'naplo' || b.t === 'gyors') return b.helyzet || 'Sémanapló';
+  if (b.t === 'naplo' || b.t === 'gyors' || b.t === 'beszelgetes') return b.helyzet || b.tema || TIPUS[b.t];
   if (b.t === 'szekmunka') return (b.kritikus || '').slice(0, 60) || 'Székmunka';
   if (b.t === 'merleg') return rovidNev(b.sema) || 'Bizonyítékmérleg';
   if (b.t === 'szukseglet') return (D.SZUKSEGLETEK.find(s => s.k === b.szuks) || {}).nev || 'Szükséglet';
@@ -342,7 +365,7 @@ function mintazat(){
   const semak = szamol(T.bejegyzesek, 'sema');
   const modok = szamol(T.checkins.concat(T.bejegyzesek), 'mod');
   const rajz = arr => { const max = Math.max(1, ...arr.map(x => x[1])); return `<div class="bars">${arr.map(([k, n]) => `<div class="bar"><span>${esc(rovidNev(k))}</span><i style="width:${Math.round(n / max * 100)}%"></i><span>${n}</span></div>`).join('')}</div>`; };
-  const intenz = T.bejegyzesek.filter(b => (b.t === 'naplo' || b.t === 'gyors') && new Date(b.datum).getTime() >= hatar && b.intenzitas != null);
+  const intenz = T.bejegyzesek.filter(b => (b.t === 'naplo' || b.t === 'gyors' || b.t === 'beszelgetes') && new Date(b.datum).getTime() >= hatar && b.intenzitas != null);
   const atlag = intenz.length ? (intenz.reduce((s, b) => s + Number(b.intenzitas), 0) / intenz.length).toFixed(1) : null;
   if (!semak.length && !modok.length) return `<div class="empty"><p>Az utolsó 30 napból még nincs adat. Ide akkor kerül valami, ha a naplóban megjelölsz egy sémát, vagy a Ma oldalon kiválasztasz egy módot.</p></div>`;
   return `<p class="muted small" style="margin-top:0">${atlag ? `A naplóbejegyzések átlagos érzelmi intenzitása ${atlag}/10.` : ''}</p>
@@ -366,7 +389,7 @@ function hetiAttekintes(){
   const hetek = [];
   for (let i = 7; i >= 0; i--){
     const a = new Date(kezd); a.setDate(a.getDate() - 7 * i); const b = new Date(a); b.setDate(b.getDate() + 7);
-    const v = T.bejegyzesek.filter(x => (x.t === 'naplo' || x.t === 'gyors') && x.intenzitas != null && new Date(x.datum) >= a && new Date(x.datum) < b).map(x => Number(x.intenzitas));
+    const v = T.bejegyzesek.filter(x => (x.t === 'naplo' || x.t === 'gyors' || x.t === 'beszelgetes') && x.intenzitas != null && new Date(x.datum) >= a && new Date(x.datum) < b).map(x => Number(x.intenzitas));
     hetek.push({ a, atl: v.length ? v.reduce((s, n) => s + n, 0) / v.length : null, db: v.length });
   }
   const vanAdat = hetek.some(h => h.atl != null);
@@ -383,7 +406,7 @@ function hetiAttekintes(){
   return `<h2 style="margin-top:4px">Ez a hét</h2>
   <p class="muted small" style="margin-top:0">${fmt(kezd)} – ${fmt(veg)}</p>
   <ul class="list">
-    <li><div class="item"><span class="grow"><b>${bej.length} bejegyzés</b><small>${bej.filter(b => b.t === 'gyors').length} gyors, ${bej.filter(b => b.t === 'naplo').length} sémanapló, ${bej.filter(b => b.t !== 'gyors' && b.t !== 'naplo').length} gyakorlat</small></span></div></li>
+    <li><div class="item"><span class="grow"><b>${bej.length} bejegyzés</b><small>${bej.filter(b => b.t === 'gyors').length} gyors, ${bej.filter(b => b.t === 'naplo').length} sémanapló, ${bej.filter(b => b.t === 'beszelgetes').length} esti beszélgetés, ${bej.filter(b => !['gyors', 'naplo', 'beszelgetes'].includes(b.t)).length} gyakorlat</small></span></div></li>
     <li><div class="item"><span class="grow"><b>${chk.length} módjelölés</b><small>„Melyik részed van most a volánnál?”</small></span></div></li>
     <li><div class="item"><span class="grow"><b>${kisUj} új kísérlet, ${kisKesz} kiértékelve</b><small>${nyitott.length ? nyitott.length + ' kísérlet vár kiértékelésre' : 'Nincs nyitott kísérlet'}</small></span></div></li>
   </ul>
@@ -441,6 +464,7 @@ function viewUjNaplo(param){
 }
 
 const MEZOK = {
+  beszelgetes: [['tema', 'Téma'], ['helyzet', 'Ami történt'], ['erzes', 'Érzés'], ['test', 'A testemben'], ['gondolat', 'A belső hang'], ['sema', 'Séma'], ['mod', 'Mód'], ['felnott', 'Az Egészséges felnőtt mondata'], ['szuks', 'Szükséglet'], ['szukssz', 'Szükséglet'], ['lepes', 'Lépés holnapra']],
   gyors: [['helyzet', 'Mi történik'], ['intenzitas', 'Erősség (0–10)'], ['mod', 'Mód'], ['sema', 'Séma']],
   naplo: [['helyzet', 'Mi történt'], ['erzes', 'Érzés és testi érzet'], ['intenzitas', 'Erősség (0–10)'], ['gondolat', 'Gondolat'], ['sema', 'Séma'], ['mod', 'Mód'], ['valos', 'Valós aggodalom'], ['regi', 'Régi reakció'], ['felnott', 'Egészséges felnőtt reakció']],
   szekmunka: [['kritikus', 'A belső kritikus'], ['felnott', 'Az Egészséges felnőtt válasza']],
@@ -461,6 +485,7 @@ function viewBejegyzes(id){
   return `${vissza('#/naplo', 'Napló')}
   <div class="top"><div><h1>${esc(TIPUS[b.t] || 'Bejegyzés')}</h1><p>${esc(idoSzoveg(b.datum))}</p></div></div>
   <div class="entry answer"><dl>${mezok.map(([k, n]) => `<dt>${esc(n)}</dt><dd>${esc(mezoErtek(k, b[k]))}</dd>`).join('')}</dl></div>
+  ${b.tr ? `<details class="answer" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">A teljes beszélgetés</summary><div style="margin-top:10px;font-size:15px">${b.tr.map(x => `<p style="margin:0 0 8px">${esc(x)}</p>`).join('')}</div></details>` : ''}
   <div class="row" style="margin-top:16px">${b.t === 'gyors' ? `<a class="btn small" href="#/uj/naplo?ki=${esc(b.id)}" style="text-decoration:none">Kibontás sémanaplóvá</a>` : ''}<button class="btn danger small" data-torol-bej="${esc(b.id)}">Bejegyzés törlése</button></div>`;
 }
 
@@ -488,7 +513,7 @@ function viewKiserlet(id){
 
 function viewGyak(){
   return `<div class="top"><div><h1>Gyakorlatok</h1><p>A változás nagy része két terápiás alkalom között történik. Ezek a gyakorlatok egyedül is mennek.</p></div></div>
-  <ul class="list">${GYAK.map(g => `<li><a class="item" href="#/gyak/${g.k}"><span class="grow"><b>${esc(g.cim)}</b><small>${esc(g.le)} · ${esc(g.perc)}</small></span>${CHEV}</a></li>`).join('')}</ul>`;
+  <ul class="list">${GYAK.map(g => `<li><a class="item" href="${g.href || '#/gyak/' + g.k}"><span class="grow"><b>${esc(g.cim)}</b><small>${esc(g.le)} · ${esc(g.perc)}</small></span>${CHEV}</a></li>`).join('')}</ul>`;
 }
 
 let szuksValasztas = null;
@@ -670,6 +695,7 @@ function render(){
     case 'naplo': html = viewNaplo(param); break;
     case 'uj': html = viewUjNaplo(param); tab = 'naplo'; break;
     case 'gyors': html = viewGyors(param); tab = 'ma'; break;
+    case 'beszelgetes': html = window.BESZ.view(); tab = 'gyak'; break;
     case 'bej': html = viewBejegyzes(r[1]); tab = 'naplo'; break;
     case 'kis': html = viewKiserlet(r[1]); tab = 'naplo'; break;
     case 'gyak': html = r[1] ? viewGyakDetail(r[1]) : viewGyak(); break;
@@ -679,6 +705,7 @@ function render(){
   app.innerHTML = html;
   document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   kotes();
+  if (r[0] === 'beszelgetes') window.BESZ.kotes(app);
 }
 let elozoUt = '';
 window.addEventListener('hashchange', () => {
@@ -795,6 +822,7 @@ function exportal(){
   }
 }
 
+window.MEDER = { T: () => T, ment, uid, esc, toast, render };
 render();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

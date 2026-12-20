@@ -17,7 +17,8 @@ Az app Beállítások oldalán lépésről lépésre le van írva. Röviden: Par
 ## Fájlok
 
 - `index.html` – az app
-- `adatok.js` – kártyák, sémák, módok, napi gondolatok
+- `adatok.js` – kártyák, sémák, módok, napi gondolatok, az Egészséges felnőtt válaszai
+- `beszelgetes.js` – Esti beszélgetés: kb. 12 perces, elágazó, előre megírt vezetett beszélgetés (nem terápia)
 - `ma.json` – a napi kártya az értesítéshez; a `.github/workflows/meder-napi-kartya.yml` minden hajnalban frissíti (`node sematerapia/napi.js`)
 - `ertesites.json` – rövid napi gondolatok (tartalék); `node build.js` újragenerálja
 - `sw.js`, `manifest.webmanifest`, ikonok
